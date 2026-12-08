@@ -191,7 +191,7 @@ if (desktopCount > 0) {
 
     function sortRows(rows) {
       if (!sortCol) return rows;
-      return [...rows].sort((a, b) => {
+      return rows.toSorted((a, b) => {
         let cmp;
         if (sortCol === "title") {
           cmp = (a.dataset.title ?? "").localeCompare(b.dataset.title ?? "");

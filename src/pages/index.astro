@@ -247,7 +247,7 @@ const parkedCount = results.filter(
 
     function sortRows(rows) {
       if (!sortCol) return rows;
-      return [...rows].sort((a, b) => {
+      return rows.toSorted((a, b) => {
         if (sortCol === "astro") {
           // Rank: 0 = detected + has version, 1 = detected + no version, 2 = not detected
           const rank = (row) => {

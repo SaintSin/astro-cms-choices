@@ -14,7 +14,7 @@ const { id = "pagination" } = Astro.props;
   function renderPagination(container, total, page, pageSize, onPageChange) {
     if (!container) return;
     const totalPages = Math.ceil(total / pageSize);
-    if (totalPages <= 1) { container.innerHTML = ""; return; }
+    if (totalPages <= 1) { container.replaceChildren(); return; }
 
     const numBtn = (p, active) =>
       `<button class="page-num${active ? " active" : ""}" data-page="${p}">${p}</button>`;
