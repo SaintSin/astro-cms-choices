@@ -81,6 +81,9 @@ export default defineConfig({
 			weights: ["400", "600", "700"],
 			styles: ["normal"],
 			subsets: ["latin"],
+			// Same reason as the sans font: a late swap reflowed the h1 and shoved
+			// .stats-row down (home page mobile CLS 0.377). Cached on repeat views.
+			display: "optional",
 		},
 		{
 			provider: fontProviders.google(),
