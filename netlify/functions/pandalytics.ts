@@ -1,5 +1,5 @@
 // netlify/functions/pandalytics.ts
-// 2026-10-24T00:00:00Z
+// 2026-12-22T00:00:00Z
 
 import type { Handler, HandlerEvent } from "@netlify/functions";
 
@@ -45,6 +45,15 @@ function safeNumber(val: unknown): number | null {
 	return typeof val === "number" && Number.isFinite(val) ? val : null;
 }
 
+/** Far above any real layout shift score; larger or negative values are junk. */
+const MAX_PLAUSIBLE_CLS = 100;
+
+/** Like safeNumber, but only within 0..max: the endpoint is public. */
+function safeRange(val: unknown, max: number): number | null {
+	const n = safeNumber(val);
+	return n !== null && n >= 0 && n <= max ? n : null;
+}
+
 /**
  * Timing metrics (lcp/fcp/ttfb/inp, in ms) above this are almost certainly a
  * backgrounded/throttled-tab artifact rather than a real paint the user perceived
@@ -58,7 +67,7 @@ const MAX_PLAUSIBLE_TIMING_MS = 60_000;
 /** Like safeNumber, but also rejects implausibly large timing values (see above). */
 function safeTiming(val: unknown): number | null {
 	const n = safeNumber(val);
-	return n !== null && n <= MAX_PLAUSIBLE_TIMING_MS ? n : null;
+	return n !== null && n >= 0 && n <= MAX_PLAUSIBLE_TIMING_MS ? n : null;
 }
 
 function parseBrowser(userAgent: string | null | undefined): string {
@@ -232,11 +241,11 @@ function buildStatements(
 				truncate(data.referrer, 2000),
 				timestamp,
 				safeTiming(data.lcp),
-				safeNumber(data.cls),
+				safeRange(data.cls, MAX_PLAUSIBLE_CLS),
 				safeTiming(data.fcp),
 				safeTiming(data.ttfb),
 				safeTiming(data.inp),
-				safeNumber(data.duration_ms),
+				safeRange(data.duration_ms, MAX_DWELL_MS),
 				truncate(data.utm_source, 200),
 				truncate(data.utm_medium, 200),
 				truncate(data.utm_campaign, 200),

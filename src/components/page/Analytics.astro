@@ -2,7 +2,7 @@
 // src/components/Analytics.astro
 // Core Web Vitals tracking only
 // Listens for Astro Page Load event
-// 2026-10-17T00:00:00Z
+// 2026-12-22T00:00:00Z
 
 const siteId = Astro.site ? new URL(Astro.site).hostname : "localhost";
 ---
@@ -58,6 +58,19 @@ const siteId = Astro.site ? new URL(Astro.site).hostname : "localhost";
 
     function parseBrowser(ua) {
       if (!ua) return 'Unknown';
+      // iOS browsers, Android Edge and the Google app do not name themselves the
+      // usual way, and would otherwise be recorded as Safari or "Other"
+      const app = ua.match(/(CriOS|FxiOS|EdgiOS|EdgA|GSA)\/(\d+)/);
+      if (app) {
+        const names = {
+          CriOS: 'Chrome',
+          FxiOS: 'Firefox',
+          EdgiOS: 'Edge',
+          EdgA: 'Edge',
+          GSA: 'Google app',
+        };
+        return `${names[app[1]]} ${app[2]}`;
+      }
       const lower = ua.toLowerCase();
       if (lower.includes('edg/')) {
         const version = ua.match(/edg\/(\d+)/i);
@@ -163,13 +176,27 @@ const siteId = Astro.site ? new URL(Astro.site).hostname : "localhost";
         activeObservers.push(fcpObs);
       } catch (e) {}
 
-      // CLS - use buffered for cumulative score
+      // CLS as Core Web Vitals defines it: the worst "session window" of shifts,
+      // not the total. A window ends after a 1s gap or once it spans 5s.
+      let clsWindow = 0;
+      let clsFirst = 0;
+      let clsPrevious = 0;
       try {
         const clsObs = new PerformanceObserver((list) => {
           for (const entry of list.getEntries()) {
-            if (!entry.hadRecentInput && entry.value !== undefined) {
-              metrics.cls += entry.value;
+            if (entry.hadRecentInput || entry.value === undefined) continue;
+            if (
+              clsWindow &&
+              entry.startTime - clsPrevious < 1000 &&
+              entry.startTime - clsFirst < 5000
+            ) {
+              clsWindow += entry.value;
+            } else {
+              clsWindow = entry.value;
+              clsFirst = entry.startTime;
             }
+            clsPrevious = entry.startTime;
+            metrics.cls = Math.max(metrics.cls, clsWindow);
           }
         });
         clsObs.observe({ type: 'layout-shift', buffered: true });

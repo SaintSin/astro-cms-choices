@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-22
+
+### Pandalytics: CLS windows, browser names, value bounds
+
+- **CLS** is now the worst session window (1s gap, 5s cap), as Core Web Vitals defines it, not the sum of every layout shift. Long pages report lower values from this change and are not comparable with earlier ones.
+- **iOS and other browsers:** Chrome, Firefox and Edge on iOS, Edge on Android and the Google app are now named. Most were being recorded as a blank "Safari".
+- **Function bounds:** `netlify/functions/pandalytics.ts` stores CLS (0 to 100), duration (0 to 24h) and timings (0 to 60s) only when in range, otherwise empty. The endpoint is public.
+
 ## 2026-10-30
 
 - **CMS column on `/themes/`** — the portal has no CMS field, so `scripts/theme-cms.ts` matches CMS names (Sanity, Contentful, Keystatic, EmDash, WordPress, Strapi and about 20 more) in each theme's title, description and body during `pnpm themes`, and stores them in `themes.cms`. Ambiguous words (Sanity, Ghost, Payload, Cosmic, Craft, Tina) need a CMS-ish suffix and are case-sensitive. 152 of 1,392 themes (11%) name a CMS; the rest show a dash, because most authors don't say. Shown in the Theme cell after the author (`Author | Sanity, Keystatic`), with an "Any CMS" filter; the search box matches CMS names too. The Astro column shows only a known version (a dash, with a tooltip, where Astro was detected but no version is published). The Agentic columns are headed "Agt" (tooltip keeps the full name) and the score columns and cell padding are tighter, so the whole table fits a ~1,320px-wide content area without sideways scrolling (narrower screens scroll). Two notes above the table: the Astro column is the version the demo runs on (some "Astro 7" themes run earlier versions), and CMS names are declared by the theme developer, not verified. The CMS dropdown uses the customizable select (`appearance: base-select`, styled picker, green checkmark, fade-in) inside `@supports`, so Firefox keeps the native control. The Demo column and demo link are gone (the theme name links to its astro.build page, which links to the demo); a `*` after the name marks themes whose blocked PSI runs were left out. The Added column now uses a 2-digit year (`26-09-26`); sorting still uses the full date. Bundles that list several CMSs show all of them. Three tests in `scripts/__tests__/theme-cms.test.ts`.
