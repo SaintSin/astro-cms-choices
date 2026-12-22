@@ -1,34 +1,44 @@
-# Claude Code Instructions for AstroInitial
+# Claude Code Instructions — astro-cms-choices
 
-## CSS & Styling
+Detects which CMS each Astro showcase site uses, published as an Astro static site at https://astro-what-cms.netlify.app. pnpm only. See `README.md` for the full command list.
 
-- Use modern CSS with `@layers` for organization and cascade management
-- **Never use `!important`** — solve specificity issues through proper layer organization
-- Follow CUBE CSS methodology where applicable
-- Organize styles using logical layers (e.g., reset, tokens, components, utilities)
+## Commands
 
-## Project Structure
+- `pnpm dev` (background: `astro dev --background`; manage with `astro dev stop|status|logs`)
+- `pnpm build`
+- `pnpm test` — `node:test`, in `scripts/__tests__/`
+- `pnpm biome check` — run before committing
+- `pnpm fmt` — oxfmt, for Markdown/MDX
+- `pnpm run deploy` — Netlify production (`pnpm run deploy:draft` for a preview). Keep the `run`: bare `pnpm deploy` is a pnpm built-in
 
-- Components are organized by semantic categories:
-  - `@components/global/` - Layout components (Header, Footer, Basehead, etc.)
-  - `@components/schema/` - JSON-LD schema components
-  - Other component subdirectories for feature-specific components
-- Use `@config/` for configuration files
-- Use path aliases consistently (defined in tsconfig.json)
+## Data
 
-## Code Quality
+- `src/data/cms-results.json` and `public/images/social/og-*.png` are generated and not committed (`pnpm detect`, `pnpm generate:og-cards`)
+- `.scan-history.db` is local only
+- `pnpm detect`, `psi`, `crux` and `weekly` are slow and call external sites; run them only when asked
 
-- Component imports and variables should be used; remove unused code
-- Run `pnpm biome check` to catch linting issues before committing
-- Biome may flag legitimate unused imports during development — fix them when implementing the component
+## CSS
 
-## Development Workflow
+- CUBE CSS with cascade layers: `reset → base → theme → components → utilities`
+- Layer imports live in `src/styles/style.css`; add new files there
+- **Never use `!important`** — solve specificity with layers
 
-- Use `pnpm dev` to run the development server
-- Use path aliases for all imports (e.g., `@components/`, `@layouts/`, `@types`)
+## Structure
 
-## Git & GitHub
+- `src/components/` — `global/` (layout), `page/`, `schema/` (JSON-LD), `showcase/` (results tables)
+- `scripts/` — scanner, data collection and maintenance tools
+- `netlify/functions/` — serverless functions
+- `@config/siteMetadata.ts` — site configuration
+- Always import with the path aliases in `tsconfig.json`
+- URLs use `trailingSlash: "always"`; end internal links with `/`
 
-- **Never commit unless explicitly instructed** — always ask before creating commits
-- **Never use Claude as a contributor** — all commits should be authored by the project owner only
-- Only create commits when the user explicitly requests it
+## Constraints
+
+- Remove unused imports and variables
+- If TypeScript is added, keep it at 6.0.3 (7.x breaks parts of Astro)
+- Allow Baseline Newly Available features; no polyfills, degrade gracefully
+
+## Git
+
+- **Never commit or push unless explicitly instructed**
+- **Never use Claude as a contributor** — commits are authored by the project owner only
